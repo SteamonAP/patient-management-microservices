@@ -5,25 +5,25 @@ JWT authentication, gRPC service-to-service calls, Kafka event streaming, Postgr
 persistence, Docker images, and AWS CDK infrastructure (validated on LocalStack).
 
 ## Architecture
-
-                    Client
-                      |
-         :4004  [ api-gateway ]  (Spring Cloud Gateway, reactive/WebFlux)
-             /auth/**          -> auth-service            (StripPrefix=1)
-             /api/v1/patients  -> patient-service         (JwtValidation filter -> auth /validate)
-             /api-docs/auth     -> auth-service /v3/api-docs
-             /api-docs/patients -> patient-service /v3/api-docs
-                      |
-+------------------+-------------------------------+
-|                  |                               |
-:4005 auth-service   :4000 patient-service        :4001/:9001 billing-service
-(PostgreSQL          (PostgreSQL                    (gRPC server)
-auth-service-db)     patient-service-db)
-|        \
-gRPC  |         \  Kafka topic "patient" (protobuf bytes)
-v          v
-billing :9001     :4002 analytics-service (Kafka consumer)
-
+```text                  Client
+                           |
+                     :4004 API Gateway
+              Spring Cloud Gateway / JWT auth
+                           |
+          +----------------+----------------+
+          |                |                |
+     :4005 Auth       :4000 Patient    :4001/:9001 Billing
+     PostgreSQL       PostgreSQL          gRPC Server
+          |                |
+          |                +--- gRPC ---> Billing
+          |                |
+          |                +--- Kafka "patient"
+          |                                  |
+          +--- /validate JWT                 |
+                                             v
+                                   :4002 Analytics
+                                   Kafka Consumer
+```
 ## Services
 
 | Service | Port(s) | Stack | Responsibility |
