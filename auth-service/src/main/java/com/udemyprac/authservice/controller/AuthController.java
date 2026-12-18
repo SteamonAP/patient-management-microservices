@@ -1,17 +1,17 @@
 package com.udemyprac.authservice.controller;
 
 
+import com.udemyprac.authservice.dto.AuthResponseDto;
 import com.udemyprac.authservice.dto.LoginRequestDto;
-import com.udemyprac.authservice.dto.LoginResponseDto;
+import com.udemyprac.authservice.dto.RefreshRequestDto;
+import com.udemyprac.authservice.dto.SignupRequestDto;
 import com.udemyprac.authservice.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,19 +19,42 @@ public class AuthController {
 
     private final AuthService authService;
 
+
+    @Operation(summary = "Register a new user and return tokens")
+    @PostMapping("/signup")
+    public ResponseEntity<AuthResponseDto> signup(
+            @Valid @RequestBody SignupRequestDto signupRequestDto
+    ) {
+        AuthResponseDto authResponse = authService.register(signupRequestDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
+    }
+
     @Operation(summary = "Generate token on user login")
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDto> login(
-            @RequestBody LoginRequestDto loginRequestDto
+    public ResponseEntity<AuthResponseDto> login(
+            @Valid @RequestBody LoginRequestDto loginRequestDto
     ) {
-        Optional<String> tokenOptional = authService.authenticate(loginRequestDto);
+        return authService.authenticate(loginRequestDto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    }
 
-        if(tokenOptional.isEmpty()){
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+    @Operation(summary = "Exchange a refresh token for a new tokens")
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponseDto> refresh(
+            @Valid @RequestBody RefreshRequestDto refreshRequestDto
+    ) {
+        AuthResponseDto authResponse = authService.refresh(refreshRequestDto.getRefreshToken());
+        return ResponseEntity.ok(authResponse);
+    }
 
-        String token = tokenOptional.get();
-        return ResponseEntity.ok(new LoginResponseDto(token));
+    @Operation(summary = "Revoke a refresh token (logout)")
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @Valid @RequestBody RefreshRequestDto refreshRequestDto
+    ) {
+        authService.logout(refreshRequestDto.getRefreshToken());
+        return ResponseEntity.noContent().build();
     }
 
 
@@ -40,7 +63,7 @@ public class AuthController {
     public ResponseEntity<Void> validateToken(
             @RequestHeader("Authorization") String authHeader
     ) {
-        if(authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 

@@ -27,11 +27,11 @@ public class AuthIntegrationTest {
                 .post("/auth/login")
                 .then()
                 .statusCode(200)
-                .body("token", notNullValue())
+                .body("accessToken", notNullValue())
                 .extract()
                 .response();
 
-        System.out.println("Generated Token: " + response.jsonPath().getString("token"));
+        System.out.println("Generated Access Token: " + response.jsonPath().getString("accessToken"));
     }
 
 
