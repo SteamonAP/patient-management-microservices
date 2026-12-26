@@ -1,10 +1,10 @@
 package com.pm.patientservice.config;
 
-import jakarta.validation.Valid;
+import com.pm.patientservice.security.DenylistAwareJwtDecoder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -13,7 +13,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -38,12 +37,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder(@Value("${auth.service.uri}") String authServiceUrl,
-                                 @Value("${jwt.issuer}") String issuer) {
+    public JwtDecoder jwtDecoder(@Value("${auth.service.url}") String authServiceUrl,
+                                 @Value("${jwt.issuer}") String issuer,
+                                 StringRedisTemplate redis) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withJwkSetUri(authServiceUrl + "/jwks")
                 .build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
-        return decoder;
+        return new DenylistAwareJwtDecoder(decoder,redis);
     }
 }

@@ -36,4 +36,16 @@ public class AccessTokenDenylist {
             log.debug("Skipping denylist for unparseable access token: {}", e.getMessage());
         }
     }
+
+    public boolean isRevoked(String rawAccessToken) {
+        if(rawAccessToken == null || rawAccessToken.isBlank()){
+            return false;
+        }
+        try {
+            Claims claims = jwtUtil.parse(rawAccessToken);
+            return Boolean.TRUE.equals(redis.hasKey(KEY_PREFIX + claims.getId()));
+        } catch (JwtException e) {
+            return false;
+        }
+    }
 }

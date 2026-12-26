@@ -1,4 +1,8 @@
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
   application:
     name: patient-service
 
@@ -39,7 +43,7 @@ jwt:
 
 auth:
   service:
-    uri: ${AUTH_SERVICE_URL:http://auth-service:4005}
+    url: ${AUTH_SERVICE_URL:http://auth-service:4005}
 
 logging:
   level:
