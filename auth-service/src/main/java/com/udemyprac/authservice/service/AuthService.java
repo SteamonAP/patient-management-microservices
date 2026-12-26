@@ -24,6 +24,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
+    private final AccessTokenDenylist accessTokenDenylist;
 
     @Transactional
     public AuthResponseDto register(SignupRequestDto signupRequestDto) {
@@ -50,8 +51,9 @@ public class AuthService {
         return issueTokens(rotated.user(),rotated.refreshToken());
     }
 
-    public void logout(String rawRefreshToken) {
+    public void logout(String accessToken, String rawRefreshToken) {
         refreshTokenService.revoke(rawRefreshToken);
+        accessTokenDenylist.revoke(accessToken);
     }
 
     private Role resolveRole(Role requestedRole) {

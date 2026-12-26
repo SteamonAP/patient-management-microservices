@@ -39,7 +39,7 @@ public class LocalStack extends Stack {
                         "auth-service",
                         List.of(4005),
                         authServiceDb,
-                        Map.of("JWT_SECRET", requireEnv("JWT_SECRET"))
+                        Map.of("JWT_PRIVATE_KEY", requireEnv("JWT_PRIVATE_KEY"))
                         );
         authService.getNode().addDependency(authDbHealthCheck);
         authService.getNode().addDependency(authServiceDb);

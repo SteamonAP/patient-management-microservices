@@ -9,6 +9,8 @@ import com.udemyprac.authservice.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Request;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,9 +53,13 @@ public class AuthController {
     @Operation(summary = "Revoke a refresh token (logout)")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION,required = false) String authHeader,
             @Valid @RequestBody RefreshRequestDto refreshRequestDto
     ) {
-        authService.logout(refreshRequestDto.getRefreshToken());
+        String accessToken = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7)
+                : null;
+        authService.logout(accessToken, refreshRequestDto.getRefreshToken());
         return ResponseEntity.noContent().build();
     }
 

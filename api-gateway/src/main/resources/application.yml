@@ -2,7 +2,14 @@
 server:
   port: 4004
 
+jwt:
+  issuer: auth-service
+
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
   cloud:
     gateway:
       server:
@@ -19,8 +26,6 @@ spring:
               uri: http://patient-service:4000
               predicates:
                 - Path=/api/v1/patients,/api/v1/patients/**
-              filters:
-                - JwtValidation
 
             - id: api-docs-patient-route
               uri: http://patient-service:4000

@@ -111,6 +111,18 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Builds the public JWK Set for GET /jwks -->
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+            <version>10.11.1</version>
+        </dependency>
+        <!-- Redis: access-token denylist for instant revocation (Step 3B) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
