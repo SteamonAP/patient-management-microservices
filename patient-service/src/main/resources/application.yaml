@@ -34,6 +34,13 @@ spring:
 server:
   port: 4000
 
+jwt:
+  issuer: auth-service
+
+auth:
+  service:
+    uri: ${AUTH_SERVICE_URL:http://auth-service:4005}
+
 logging:
   level:
     root: info
